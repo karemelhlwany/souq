@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>بورصة الجملة — لوحة سوق الخضار والفاكهة</title>
+<meta name="claude:search" content="لوحة عربية لتجار جملة الخضار والفاكهة في مصر: أسعار يومية بالجنيه لأسواق العبور وأكتوبر والحضرة مع نسبة التغير، خريطة المحافظات المنتجة والعروات، رادار الطقس وأثره على المحاصيل والأسعار، إرشادات زراعية، ودليل تجار قابل للبحث. تشبه شاشة بورصة سلعية بجداول قابلة للفرز.">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="appbar">
+  <div class="wrap">
+    <div class="logo">
+      <div class="mark">ج</div>
+      <div><h1>بورصة الجملة</h1><small id="todayLbl">—</small></div>
+    </div>
+    <nav class="tabs toptabs" role="tablist" aria-label="الأقسام" id="topTabs"></nav>
+    <button class="iconbtn" id="themeBtn" aria-label="تبديل الوضع الليلي" title="الوضع الليلي">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+    </button>
+  </div>
+  <div class="ticker" aria-hidden="true"><div class="ticker-in" id="ticker"></div></div>
+</header>
+
+<main class="wrap">
+  <!-- 1. الأسعار -->
+  <section class="view" id="v-prices" role="tabpanel">
+    <div class="vhead">
+      <div class="grow">
+        <h2>لوحة الأسعار اليومية</h2>
+        <p>أسعار الجملة بالجنيه المصري — أدنى / أعلى / متوسط — مع نسبة التغير عن اليوم السابق</p>
+      </div>
+      <span class="stamp" id="priceStamp"><i class="dot"></i><span></span></span>
+    </div>
+    <div class="grid g4" id="priceKpis"></div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card"><h3>الأكثر ارتفاعاً اليوم</h3><ul class="movers" id="moversUp"></ul></div>
+      <div class="card"><h3>الأكثر انخفاضاً اليوم</h3><ul class="movers" id="moversDown"></ul></div>
+    </div>
+    <div class="sec-title">جدول البورصة</div>
+    <div class="toolbar">
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="pSearch" type="search" placeholder="ابحث عن صنف… (مثال: طماطم، موز)" aria-label="بحث عن صنف"></div>
+      <select id="pMarket" aria-label="السوق"></select>
+      <select id="pDir" aria-label="اتجاه السعر">
+        <option value="">كل الاتجاهات</option><option value="up">ارتفاع</option><option value="down">انخفاض</option><option value="flat">ثبات</option>
+      </select>
+      <button class="btn pri" id="btnUpdate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg>تحديث الأسعار</button>
+      <button class="btn" id="btnCsv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 21h16"/></svg>تصدير CSV</button>
+    </div>
+    <div class="chips" id="pCats"></div>
+    <div class="tblwrap"><table id="pTable">
+      <thead><tr>
+        <th class="sort" data-k="name">الصنف</th>
+        <th class="sort hide-sm" data-k="cat">الفئة</th>
+        <th class="sort" data-k="pkg">العبوة</th>
+        <th class="sort" data-k="min">أدنى</th>
+        <th class="sort" data-k="max">أعلى</th>
+        <th class="sort" data-k="avg">متوسط</th>
+        <th class="sort hide-sm" data-k="pkgp">سعر العبوة (متوسط)</th>
+        <th class="sort" data-k="chg">التغير</th>
+      </tr></thead><tbody></tbody></table></div>
+    <p class="note-src" id="priceNote"></p>
+  </section>
+
+  <!-- 2. الإنتاج -->
+  <section class="view" id="v-prod" role="tabpanel">
+    <div class="vhead"><div class="grow">
+      <h2>خريطة الإنتاج والمساحات المزروعة</h2>
+      <p>المحافظات المنتجة لكل محصول، المساحات التقديرية بالفدان، العروات وفترات الذروة — لتوقع الوفرة أو الشح</p>
+    </div></div>
+    <div class="chips" id="cropChips"></div>
+    <div class="grid g2">
+      <div class="card">
+        <h3 id="mapTitle">خريطة المحافظات</h3>
+        <div class="tilemap" id="tilemap"></div>
+        <div class="legend" id="mapLegend"></div>
+      </div>
+      <div class="grid" style="align-content:start">
+        <div class="card" id="outlookCard"></div>
+        <div class="card" id="govDetail"><h3>تفاصيل المحافظة</h3><p class="note-src" style="margin:0">اختر محافظة من الخريطة لعرض تفاصيلها.</p></div>
+      </div>
+    </div>
+    <div class="sec-title">تقويم الحصاد والذروة</div>
+    <div class="card"><div class="cal" id="calendar"></div>
+      <div class="legend"><i style="background:var(--seq-0)"></i>لا حصاد <i style="background:var(--seq-2)"></i>حصاد <i style="background:var(--seq-4)"></i>ذروة <i style="box-shadow:inset 0 0 0 2px var(--warn)"></i>الشهر الحالي</div>
+    </div>
+    <div class="sec-title">جدول المحافظات المنتجة</div>
+    <div class="tblwrap"><table id="prodTable"><thead><tr>
+      <th class="sort" data-k="g">المحافظة</th><th class="sort" data-k="a">المساحة (فدان)</th><th class="sort" data-k="sh">الحصة</th>
+      <th>العروات</th><th>أشهر الحصاد</th><th>الذروة</th><th class="sort" data-k="st">الحالة الآن</th>
+    </tr></thead><tbody></tbody></table></div>
+    <p class="note-src">المساحات أرقام تقديرية تقريبية للاسترشاد بحجم الإنتاج النسبي بين المحافظات، وليست إحصاءات رسمية. المرجع الرسمي: نشرات الإحصاءات الزراعية بقطاع الشؤون الاقتصادية بوزارة الزراعة واستصلاح الأراضي، والجهاز المركزي للتعبئة العامة والإحصاء.</p>
+  </section>
+
+  <!-- 3. الطقس -->
+  <section class="view" id="v-weather" role="tabpanel">
+    <div class="vhead">
+      <div class="grow"><h2>رادار الطقس وتأثيره على المحاصيل</h2>
+        <p>توقعات 7 أيام لأهم المناطق الزراعية، وتحليل الأثر على الإنتاجية والجودة والأسعار</p></div>
+      <span class="stamp" id="wxStamp"><i class="dot"></i><span>جارِ التحميل…</span></span>
+      <button class="btn sm" id="wxRefresh">تحديث</button>
+    </div>
+    <div class="grid g4" id="wxKpis"></div>
+    <div class="sec-title">المناطق الزراعية</div>
+    <div class="grid g3" id="wxZones"></div>
+    <div class="sec-title">تحليل الأثر على المحاصيل والأسعار</div>
+    <div class="tblwrap"><table class="impact" id="impactTable"><thead><tr>
+      <th>المحصول</th><th>العامل المناخي</th><th>المناطق</th><th>الأثر على الإنتاج والجودة</th><th>الأثر المتوقع على السعر</th>
+    </tr></thead><tbody></tbody></table></div>
+    <p class="note-src">مصدر التوقعات: Open-Meteo (نماذج عددية عالمية) عند توفر الاتصال، وإلا تُعرض قيم مناخية نموذجية للشهر الحالي. ساعات البرودة = عدد الساعات المتوقعة تحت 7°م خلال الأيام السبعة. التحليل قواعد استرشادية ولا يغني عن نشرات الهيئة العامة للأرصاد الجوية.</p>
+  </section>
+
+  <!-- 4. الإرشادات -->
+  <section class="view" id="v-advice" role="tabpanel">
+    <div class="vhead"><div class="grow">
+      <h2>الإرشادات الزراعية والتنبيهات الفنية</h2>
+      <p>توصيات موسمية لكل محصول مرتبطة بتوقعات الطقس الحالية</p>
+    </div></div>
+    <div class="sec-title" style="margin-top:0">تنبيهات عاجلة</div>
+    <div class="grid g2" id="urgent"></div>
+    <div class="sec-title">بطاقات المحاصيل</div>
+    <div class="toolbar">
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="aSearch" type="search" placeholder="ابحث في الإرشادات… (مثال: ندوة، تخزين)" aria-label="بحث في الإرشادات"></div>
+    </div>
+    <div class="grid g3" id="advCards"></div>
+    <p class="note-src">التنبيهات مولَّدة آلياً من توقعات الطقس وفق قواعد استرشادية مماثلة لنوع التوصيات التي تصدرها الجهات الرسمية، وليست نصوصاً صادرة عنها. للاطلاع على التوصيات الرسمية: مركز معلومات تغير المناخ والطاقة المتجددة والنظم الخبيرة، ومعهد بحوث البساتين، ومعهد بحوث وقاية النباتات (مركز البحوث الزراعية)، والإدارات الزراعية بالمحافظات. استخدم المبيدات المسجلة فقط وبالجرعات وفترات الأمان المدونة على العبوة.</p>
+  </section>
+
+  <!-- 5. دليل التجار -->
+  <section class="view" id="v-traders" role="tabpanel">
+    <div class="vhead"><div class="grow">
+      <h2>دليل تجار الجملة</h2>
+      <p>المعلومات المعلنة فقط: اسم المعرض، السوق، رقم التليفون المعلن، الأصناف، رقم الوكالة — مع ملاحظاتك الخاصة (محفوظة على جهازك فقط)</p>
+    </div>
+      <button class="btn pri" id="tAdd">+ إضافة تاجر</button>
+    </div>
+    <div class="toolbar">
+      <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="tSearch" type="search" placeholder="ابحث بالاسم أو الصنف أو الرقم…" aria-label="بحث في الدليل"></div>
+      <select id="tGov" aria-label="المحافظة"></select>
+      <select id="tMarket" aria-label="السوق"></select>
+      <select id="tSpec" aria-label="التخصص"></select>
+      <button class="chip" id="tFav" aria-pressed="false">★ المفضلة</button>
+    </div>
+    <div class="toolbar">
+      <span class="note-src" id="tCount" style="margin:0;flex:1"></span>
+      <button class="btn sm" id="tExport">تصدير الدليل</button>
+      <label class="btn sm" style="cursor:pointer">استيراد<input type="file" id="tImport" accept="application/json" hidden></label>
+      <button class="btn sm danger" id="tClearDemo">حذف البيانات التوضيحية</button>
+    </div>
+    <div class="grid g3" id="tList"></div>
+    <p class="note-src">البيانات الأولية في الدليل توضيحية وهمية (أسماء وأرقام غير حقيقية) لعرض طريقة العمل فقط. أضف بيانات التجار المعلنة رسمياً (لافتات المعارض، الإعلانات، سجلات الأسواق). تُحفظ بياناتك وملاحظاتك محلياً على هذا الجهاز ولا تُرسل لأي خادم.</p>
+  </section>
+</main>
+
+<nav class="tabs bottomnav" role="tablist" aria-label="الأقسام" id="bottomTabs"></nav>
+
+<!-- نافذة تفاصيل الصنف -->
+<dialog id="dlgItem"><div class="mhead"><h3 id="diTitle"></h3><button class="iconbtn" data-close aria-label="إغلاق">✕</button></div><div class="mbody" id="diBody"></div></dialog>
+
+<!-- نافذة تحديث الأسعار -->
+<dialog id="dlgPrices"><div class="mhead"><h3>تحديث أسعار اليوم</h3><button class="iconbtn" data-close aria-label="إغلاق">✕</button></div>
+  <div class="mbody">
+    <p class="note-src" style="margin-top:0">أدخل أسعار اليوم من نشرة السوق (جنيه لكل وحدة). تُحفظ على جهازك وتظهر بعلامة "يدوي"، وتُستخدم كسعر الأمس عند حساب تغير الغد.</p>
+    <div class="toolbar"><select id="upMarket" aria-label="السوق"></select><input class="inp" id="upFilter" placeholder="تصفية الأصناف" style="flex:1"></div>
+    <div class="tblwrap" style="max-height:45vh;overflow:auto"><table><thead><tr><th>الصنف</th><th>أدنى</th><th>أعلى</th></tr></thead><tbody id="upBody"></tbody></table></div>
+    <details style="margin-top:12px"><summary>لصق من نشرة (CSV)</summary>
+      <p class="note-src">سطر لكل صنف بالصيغة: اسم الصنف,أدنى,أعلى — مثال: <code>طماطم,9,15</code></p>
+      <textarea class="inp" id="upCsv" rows="5" placeholder="طماطم,9,15&#10;بطاطس,10,13"></textarea>
+      <button class="btn sm" id="upCsvApply" style="margin-top:6px">تطبيق على الجدول</button>
+    </details>
+  </div>
+  <div class="mfoot"><button class="btn pri" id="upSave">حفظ</button><button class="btn danger" id="upReset">مسح إدخالات اليوم لهذا السوق</button></div>
+</dialog>
+
+<!-- نافذة تاجر -->
+<dialog id="dlgTrader"><div class="mhead"><h3 id="dtTitle">إضافة تاجر</h3><button class="iconbtn" data-close aria-label="إغلاق">✕</button></div>
+  <form class="mbody form" id="tForm" method="dialog">
+    <label class="full">اسم المعرض / التاجر *<input class="inp" name="name" required></label>
+    <label>المحافظة<select class="inp" name="gov" id="fGov"></select></label>
+    <label>السوق<input class="inp" name="market" list="mkList" placeholder="مثال: سوق العبور"></label>
+    <label>رقم التليفون المعلن<input class="inp" name="phone" inputmode="tel" dir="ltr"></label>
+    <label>رقم الوكالة / المحل<input class="inp" name="agency"></label>
+    <label class="full">التخصص<span class="chips" id="fSpec" style="margin:0"></span></label>
+    <label class="full">الأصناف التي يتعامل فيها<input class="inp" name="items" placeholder="مثال: طماطم، بطاطس"></label>
+    <label class="full">ملاحظاتي الخاصة<textarea class="inp" name="note" rows="3" placeholder="شروط الدفع، جودة البضاعة، مواعيد التحميل…"></textarea></label>
+    <datalist id="mkList"></datalist>
+  </form>
+  <div class="mfoot"><button class="btn pri" id="tSave">حفظ</button><button class="btn" data-close>إلغاء</button></div>
+</dialog>
+
+<dialog id="dlgAsk" style="width:min(420px,calc(100vw - 24px))"><div class="mbody"><p id="askMsg" style="margin:0 0 4px;font-size:16px"></p></div>
+  <div class="mfoot"><button class="btn danger" id="askYes">نعم، احذف</button><button class="btn" id="askNo">إلغاء</button></div></dialog>
+<dialog id="dlgExport"><div class="mhead"><h3 id="exTitle">تصدير</h3><button class="iconbtn" data-close aria-label="إغلاق">✕</button></div>
+  <div class="mbody"><textarea class="inp num" id="exText" rows="12" dir="auto" readonly style="font-size:13px"></textarea></div>
+  <div class="mfoot"><button class="btn pri" id="exCopy">نسخ</button><button class="btn" id="exDl">تنزيل ملف</button></div></dialog>
+
+<div class="toast" id="toast" hidden></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
